@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imóveis Agenda - Agende sua Visita</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-admin {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Messages */
+        .messages {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .messages.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            display: block;
+        }
+
+        .messages.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+            display: block;
+        }
+
+        /* Main Content */
+        main {
+            min-height: calc(100vh - 200px);
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #1e3c72;
+        }
+
+        .form-title h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        /* Time Selection */
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .time-btn {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .time-btn:hover,
+        .time-btn.selected {
+            border-color: #1e3c72;
+            background: #1e3c72;
+            color: white;
+        }
+
+        /* Property Selection */
+        .property-options {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .property-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .property-item:last-child {
+            border-bottom: none;
+        }
+
+        .property-item:hover,
+        .property-item.selected {
+            background: #f8fafc;
+            color: #1e3c72;
+        }
+
+        .property-icon {
+            width: 20px;
+            height: 20px;
+            background: #1e3c72;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 60, 114, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .form-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            .form-title h1 {
+                font-size: 1.5rem;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .property-options {
+                max-height: 150px;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3c72;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #c3e6cb;
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🏠</div>
+                    <span>Imóveis Agenda</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#agenda" class="active">Agende Visita</a></li>
+                        <li><a href="/admin" class="btn-admin">Admin</a></li>
+                        <li><a href="/logout">Sair</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="form-container">
+                <div class="form-title">
+                    <h1>Agende sua Visita</h1>
+                    <p class="subtitle">Agende sua visita com consultora Jacqueline Souza Da Silva</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="messages {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form id="appointmentForm" method="POST" action="/submit">
+                    <div class="form-group">
+                        <label for="name">Nome Completo *</label>
+                        <input type="text" id="name" name="name" required placeholder="Digite seu nome completo">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact_number">Número de Contato *</label>
+                        <input type="tel" id="contact_number" name="contact_number" required placeholder="(11) 99999-9999">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required placeholder="seu@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Data *</label>
+                        <input type="date" id="date" name="date" required min="{{ today }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time">Hora *</label>
+                        <div class="time-grid" id="timeOptions">
+                            {% for time in time_options %}
+                                <button type="button" class="time-btn" data-time="{{ time }}">{{ time }}</button>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="time" name="time" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Selecione o Imóvel *</label>
+                        <div class="property-options" id="propertyOptions">
+                            {% for property in properties %}
+                                <div class="property-item" data-property="{{ property }}">
+                                    <div class="property-icon">🏠</div>
+                                    <span>{{ property }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="property" name="property" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        Confirmar Agendamento
+                    </button>
+                </form>
+
+                <div id="successMessage" class="success-message" style="display: none;"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Time selection
+        const timeButtons = document.querySelectorAll('.time-btn');
+        const timeInput = document.getElementById('time');
+        let selectedTime = null;
+
+        timeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeButtons.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedTime = btn.dataset.time;
+                timeInput.value = selectedTime;
+            });
+        });
+
+        // Property selection
+        const propertyItems = document.querySelectorAll('.property-item');
+        const propertyInput = document.getElementById('property');
+        let selectedProperty = null;
+
+        propertyItems.forEach(item => {
+            item.addEventListener('click', () => {
+                propertyItems.forEach(p => p.classList.remove('selected'));
+                item.classList.add('selected');
+                selectedProperty = item.dataset.property;
+                propertyInput.value = selectedProperty;
+            });
+        });
+
+        // Form validation and submission
+        const form = document.getElementById('appointmentForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Validate all fields
+            const name = document.getElementById('name').value.trim();
+            const contact = document.getElementById('contact_number').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const date = document.getElementById('date').value;
+            const time = timeInput.value;
+            const property = propertyInput.value;
+
+            if (!name || !contact || !email || !date || !time || !property) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+
+            // Show loading
+            submitBtn.innerHTML = '<div class="loading"></div>Aguardando confirmação...';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData(form);
+                const response = await fetch('/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.text();
+                
+                if (response.ok) {
+                    // Show success message
+                    successMessage.innerHTML = result;
+                    successMessage.style.display = 'block';
+                    form.reset();
+                    // Reset selections
+                    timeButtons.forEach(b => b.classList.remove('selected'));
+                    propertyItems.forEach(p => p.classList.remove('selected'));
+                    timeInput.value = '';
+                    propertyInput.value = '';
+                    selectedTime = null;
+                    selectedProperty = null;
+                } else {
+                    alert(result);
+                }
+            } catch (error) {
+                alert('Erro ao enviar o formulário. Tente novamente.');
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = 'Confirmar Agendamento';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Set minimum date to today
+        document.getElementById('date').min = '{{ today }}';
+    </script>
+</body>
+</html>
